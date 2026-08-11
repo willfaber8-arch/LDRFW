@@ -1,0 +1,78 @@
+// Long-Distance Companion — data model
+// Two users, one shared relationship config, one shared journal.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AccentColor {
+  amber
+  ember
+  moss
+  dusk
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  timezone     String   @default("UTC") // IANA tz name, e.g. "America/Chicago"
+  accentColor  AccentColor @default(amber)
+  awakeStart   Int      @default(8)  // local hour (0-23) this person is usually awake from
+  awakeEnd     Int      @default(23) // local hour (0-23) this person is usually awake until
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  journalEntries   JournalEntry[]
+  journalReactions JournalReaction[]
+  configUpdates    RelationshipConfig[]
+}
+
+// Singleton-ish table: in practice there will only ever be one row,
+// but modeled as a table (rather than a fixed row) so either partner
+// can update it and we keep a record of who last touched it.
+model RelationshipConfig {
+  id                    String    @id @default(cuid())
+  reunionDate           DateTime?
+  relationshipStartDate DateTime?
+  note                  String?
+  updatedById           String?
+  updatedBy             User?     @relation(fields: [updatedById], references: [id])
+  updatedAt             DateTime  @updatedAt
+  createdAt             DateTime  @default(now())
+}
+
+model JournalEntry {
+  id        String    @id @default(cuid())
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id])
+  content   String
+  moodTag   String?
+  photoUrl  String?
+  createdAt DateTime  @default(now())
+  // Soft "deleted" marker rather than a hard delete, so the record of the
+  // relationship's timeline stays intact even if a grace-period delete happens.
+  deletedAt DateTime?
+
+  reactions JournalReaction[]
+
+  @@index([createdAt])
+}
+
+model JournalReaction {
+  id        String   @id @default(cuid())
+  entryId   String
+  entry     JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   @default("heart")
+  createdAt DateTime @default(now())
+
+  @@unique([entryId, userId, type])
+}
