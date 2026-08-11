@@ -1,5 +1,6 @@
 import { requireCurrentUser, getPartner } from "@/lib/session";
 import ProfileForm from "@/components/ProfileForm";
+import NotificationSetup from "@/components/NotificationSetup";
 
 export default async function SettingsPage() {
   const user = await requireCurrentUser();
@@ -19,6 +20,14 @@ export default async function SettingsPage() {
         initialAwakeStart={user.awakeStart}
         initialAwakeEnd={user.awakeEnd}
       />
+
+      <div className="card px-6 py-5">
+        <h2 className="font-serif text-lg text-ink">Notifications</h2>
+        <p className="mt-1 mb-3 text-sm text-ink-soft">
+          Get a nudge for pings, daily question/duel updates, and milestones.
+        </p>
+        <NotificationSetup />
+      </div>
 
       {partner && (
         <div className="card px-6 py-5">

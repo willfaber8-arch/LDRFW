@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { accentTheme } from "@/lib/colors";
+import PingButton from "@/components/PingButton";
 
 const LINKS = [
   { href: "/", label: "Home" },
   { href: "/countdown", label: "Countdown" },
   { href: "/timezones", label: "Time zones" },
   { href: "/journal", label: "Journal" },
+  { href: "/connect", label: "Connect" },
+  { href: "/trip", label: "Trip" },
 ];
 
 export default function Nav({
@@ -50,6 +53,7 @@ export default function Nav({
         </nav>
 
         <div className="flex items-center gap-2">
+          <PingButton />
           <Link
             href="/settings"
             className="flex items-center gap-2 rounded-full border border-amber-200 bg-white/60 py-1 pl-1 pr-3 text-sm text-ink transition hover:bg-amber-50"

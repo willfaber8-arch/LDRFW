@@ -17,6 +17,13 @@ enum AccentColor {
   dusk
 }
 
+enum TripCategory {
+  packing
+  itinerary
+  booking
+  note
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -29,9 +36,14 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  journalEntries   JournalEntry[]
-  journalReactions JournalReaction[]
-  configUpdates    RelationshipConfig[]
+  journalEntries    JournalEntry[]
+  journalReactions  JournalReaction[]
+  configUpdates     RelationshipConfig[]
+  pingsSent         Ping[]
+  promptAnswers     PromptAnswer[]
+  duelAnswers       DuelAnswer[]
+  tripItemsCreated  TripItem[]
+  pushSubscriptions PushSubscription[]
 }
 
 // Singleton-ish table: in practice there will only ever be one row,
@@ -75,4 +87,70 @@ model JournalReaction {
   createdAt DateTime @default(now())
 
   @@unique([entryId, userId, type])
+}
+
+// "Thinking of you" — a one-tap ping to your partner. Since there are only
+// ever two users, the recipient is always "the other one"; no recipientId
+// needed. seenAt is set the first time the recipient's client observes it.
+model Ping {
+  id       String    @id @default(cuid())
+  senderId String
+  sender   User      @relation(fields: [senderId], references: [id])
+  createdAt DateTime @default(now())
+  seenAt   DateTime?
+
+  @@index([createdAt])
+}
+
+// One shared prompt per calendar date (the prompt text itself is picked
+// deterministically in code from a static bank — see lib/prompts.ts — so
+// there's nothing to store beyond each person's answer for that date).
+model PromptAnswer {
+  id         String   @id @default(cuid())
+  promptDate String   // "YYYY-MM-DD"
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  content    String
+  createdAt  DateTime @default(now())
+
+  @@unique([promptDate, userId])
+}
+
+// "Duel of the Day" — a shared 5-question round. Question bank lives in
+// lib/duel.ts; this table just records each person's answer per question
+// per day, so results can be revealed once both have answered.
+model DuelAnswer {
+  id            String   @id @default(cuid())
+  duelDate      String   // "YYYY-MM-DD"
+  questionIndex Int
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  answer        String
+  createdAt     DateTime @default(now())
+
+  @@unique([duelDate, userId, questionIndex])
+}
+
+model TripItem {
+  id          String       @id @default(cuid())
+  title       String
+  category    TripCategory @default(note)
+  isDone      Boolean      @default(false)
+  createdById String
+  createdBy   User         @relation(fields: [createdById], references: [id])
+  dueDate     DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+// Web Push subscription objects (one per browser/device a person has
+// enabled notifications on).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
 }

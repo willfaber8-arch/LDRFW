@@ -8,9 +8,18 @@ export const config = {
     "/countdown/:path*",
     "/timezones/:path*",
     "/journal/:path*",
+    "/connect/:path*",
+    "/trip/:path*",
     "/settings/:path*",
     "/api/relationship/:path*",
     "/api/journal/:path*",
     "/api/profile/:path*",
+    "/api/ping/:path*",
+    "/api/prompt/:path*",
+    "/api/duel/:path*",
+    "/api/trip/:path*",
+    "/api/push/:path*",
+    // Deliberately NOT matching /api/cron/* — that route authenticates via
+    // CRON_SECRET instead of a user session (Vercel Cron has no session).
   ],
 };
