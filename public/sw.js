@@ -22,8 +22,8 @@ self.addEventListener("push", (event) => {
   const title = payload.title || "Us, Apart";
   const options = {
     body: payload.body || "",
-    icon: "/icon.png",
-    badge: "/icon.png",
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
     tag: payload.tag || "us-apart",
     data: { url: payload.url || "/" },
   };
